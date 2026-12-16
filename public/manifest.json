@@ -6,7 +6,7 @@
 	"start_url": "/",
 	"name": "Fit Viber",
 	"short_name": "FitViber",
-	"description": "Fit Viber | Your workout wiz",
+	"description": "A personal workout tracker",
 	"icons": [
 		{
 			"src": "/icons/android-chrome-192x192.png",
