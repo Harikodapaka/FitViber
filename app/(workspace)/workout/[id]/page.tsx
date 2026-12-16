@@ -19,6 +19,7 @@ import {
 import { ConfirmButton } from "@/components/confirm-button";
 import { ExerciseSetSyncProvider } from "@/components/exercise-set-sync";
 import { LogSetForm } from "@/components/log-set-form";
+import { LocalDateTime } from "@/components/local-date-time";
 import { RestTimer } from "@/components/rest-timer";
 import { getExercises, getSession, getSettings, requireUserId } from "@/lib/queries";
 import { workoutStats } from "@/lib/presentation";
@@ -47,8 +48,8 @@ export default async function WorkoutPage({ params }: { params: Promise<{ id: st
 					{session.name}
 				</Title>
 				<Text c="dimmed">
-					Started {session.startedAt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}{" "}
-					· {session.exercises.length} exercises · {count} sets logged
+					Started <LocalDateTime value={session.startedAt.toISOString()} format="time" /> ·{" "}
+					{session.exercises.length} exercises · {count} sets logged
 				</Text>
 			</div>
 			<RestTimer

@@ -7,6 +7,7 @@ import { logSet } from "@/actions/session";
 import { FormFeedback } from "@/components/form-feedback";
 import { ExerciseSetSyncContext } from "@/components/exercise-set-sync";
 import { initialActionState } from "@/lib/action-state";
+import { unlockRestTimerAudio } from "@/lib/timer-audio";
 
 export function LogSetForm({
 	sessionId,
@@ -40,7 +41,7 @@ export function LogSetForm({
 	const normalizedWeight = displayedWeight === "" ? undefined : Number(displayedWeight);
 	const changedAfterLogging = logged && (normalizedReps !== reps || normalizedWeight !== weight);
 	return (
-		<form action={formAction}>
+		<form action={formAction} onSubmit={unlockRestTimerAudio}>
 			<input type="hidden" name="sessionId" value={sessionId} />
 			<input type="hidden" name="exerciseIndex" value={exerciseIndex} />
 			<input type="hidden" name="setIndex" value={setIndex} />

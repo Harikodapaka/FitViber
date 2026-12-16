@@ -302,6 +302,12 @@ a {
 }
 
 @media (max-width: 48em) {
+	input,
+	textarea,
+	select,
+	.mantine-Input-input {
+		font-size: 16px !important;
+	}
 	.page-container {
 		padding-top: 10px;
 	}

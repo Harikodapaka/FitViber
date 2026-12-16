@@ -24,6 +24,7 @@ import { getActiveSession, getSettings, getTemplates, requireUserId } from "@/li
 import { getDb } from "@/lib/db";
 import type { WorkoutSession } from "@/lib/models";
 import { loggedExercises } from "@/lib/presentation";
+import { LocalDateTime } from "@/components/local-date-time";
 
 export default async function DashboardPage() {
 	const userId = await requireUserId();
@@ -84,7 +85,7 @@ export default async function DashboardPage() {
 								</Title>
 								<Text c="dimmed" size="sm">
 									{active.exercises.length} exercises · started{" "}
-									{active.startedAt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
+									<LocalDateTime value={active.startedAt.toISOString()} format="time" />
 								</Text>
 							</div>
 						</Group>
@@ -188,8 +189,12 @@ export default async function DashboardPage() {
 								>
 									<Text fw={600}>{session.name}</Text>
 									<Text size="sm" c="dimmed">
-										{session.completedAt?.toLocaleDateString()} · {loggedExercises(session).length}{" "}
-										exercises
+										{session.completedAt ? (
+											<LocalDateTime value={session.completedAt.toISOString()} format="date" />
+										) : (
+											""
+										)}{" "}
+										· {loggedExercises(session).length} exercises
 									</Text>
 								</Anchor>
 							))}

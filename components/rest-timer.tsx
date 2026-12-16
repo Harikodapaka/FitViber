@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Alert, Button, Drawer, Group, Paper, Text, Title } from "@mantine/core";
 import { IconBellRinging, IconPlayerSkipForward } from "@tabler/icons-react";
 import { adjustRestTimer, skipRestTimer } from "@/actions/session";
+import { playRestTimerSound, unlockRestTimerAudio } from "@/lib/timer-audio";
 
 export function RestTimer({
 	sessionId,
@@ -37,7 +38,7 @@ export function RestTimer({
 				playedFor.current = endsAt;
 				setFinishedFor(endsAt);
 				setOpened(true);
-				playTimerSound();
+				playRestTimerSound();
 			}
 		};
 		const timeout = window.setTimeout(() => {
@@ -67,7 +68,13 @@ export function RestTimer({
 									: "No active rest timer"}
 						</Text>
 					</div>
-					<Button variant="light" onClick={() => setOpened(true)}>
+					<Button
+						variant="light"
+						onClick={() => {
+							unlockRestTimerAudio();
+							setOpened(true);
+						}}
+					>
 						Open timer
 					</Button>
 				</Group>
@@ -149,27 +156,4 @@ function TimerAction({
 			</Button>
 		</form>
 	);
-}
-
-function playTimerSound() {
-	try {
-		const audio = new window.AudioContext();
-		void audio.resume();
-		for (let index = 0; index < 3; index++) {
-			const oscillator = audio.createOscillator();
-			const gain = audio.createGain();
-			const start = audio.currentTime + index * 0.22;
-			oscillator.frequency.value = 880;
-			gain.gain.setValueAtTime(0.0001, start);
-			gain.gain.exponentialRampToValueAtTime(0.15, start + 0.02);
-			gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.16);
-			oscillator.connect(gain);
-			gain.connect(audio.destination);
-			oscillator.start(start);
-			oscillator.stop(start + 0.17);
-		}
-		window.setTimeout(() => void audio.close(), 1000);
-	} catch {
-		// The visible completion alert still works when the browser blocks audio.
-	}
 }

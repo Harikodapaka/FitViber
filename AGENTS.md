@@ -34,6 +34,7 @@ FitViber is a personal workout tracker built with Next.js 16 App Router, React, 
 
 ### Architecture and conventions
 
+- Never read or print project environment files (including `.env`, `.env.local`, and `.env.example`). Use documented variable names without opening those files.
 - Keep route pages under `app/(workspace)` for the authenticated workspace. `/onboarding` sits outside that route group so incomplete accounts can finish setup.
 - Put MongoDB document types in `lib/models.ts`, validation schemas in `lib/validation.ts`, and shared reads in `lib/queries.ts`.
 - Server mutations live in `actions/`. Every data query or mutation must use the authenticated `userId` as part of its MongoDB filter. Never trust a user ID supplied by a form.

@@ -21,6 +21,7 @@ import {
 } from "@tabler/icons-react";
 import type { WorkoutSession } from "@/lib/models";
 import { formatDuration, loggedExercises, workoutStats } from "@/lib/presentation";
+import { LocalDateTime } from "@/components/local-date-time";
 
 export function WorkoutSummary({ session, units }: { session: WorkoutSession; units: string }) {
 	const stats = workoutStats(session);
@@ -52,7 +53,11 @@ export function WorkoutSummary({ session, units }: { session: WorkoutSession; un
 							You showed up and put in the work.
 						</Text>
 						<Text c="dimmed" size="sm" mt={3}>
-							{session.completedAt?.toLocaleString()}
+							{session.completedAt ? (
+								<LocalDateTime value={session.completedAt.toISOString()} format="dateTime" />
+							) : (
+								""
+							)}
 						</Text>
 					</div>
 				</Group>

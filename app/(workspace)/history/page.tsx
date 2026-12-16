@@ -23,6 +23,7 @@ import { getDb } from "@/lib/db";
 import { getSettings, requireUserId } from "@/lib/queries";
 import type { WorkoutSession } from "@/lib/models";
 import { formatDuration, loggedExercises, workoutStats } from "@/lib/presentation";
+import { LocalDateTime } from "@/components/local-date-time";
 
 export default async function HistoryPage() {
 	const userId = await requireUserId();
@@ -76,12 +77,14 @@ export default async function HistoryPage() {
 													<Group gap={5} mt={5} c="dimmed">
 														<IconCalendar size={14} />
 														<Text size="xs">
-															{session.completedAt?.toLocaleDateString(undefined, {
-																weekday: "short",
-																month: "short",
-																day: "numeric",
-																year: "numeric",
-															})}
+															{session.completedAt ? (
+																<LocalDateTime
+																	value={session.completedAt.toISOString()}
+																	format="date"
+																/>
+															) : (
+																""
+															)}
 														</Text>
 													</Group>
 												</div>
