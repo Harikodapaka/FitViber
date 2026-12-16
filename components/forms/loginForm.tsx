@@ -5,10 +5,10 @@ function GoogleButton() {
 	return (
 		<button
 			aria-label="Sign in with Google"
-			className="flex items-center gap-3 bg-google-button-blue rounded-md p-0.5 pr-3 transition-colors duration-300 hover:bg-google-button-blue-hover"
+			className="google-button"
 			type="submit"
 		>
-			<div className="flex items-center justify-center bg-white w-9 h-9 rounded">
+			<div className="google-icon">
 				<Image
 					src="/images/google.svg"
 					alt="Google logo"
@@ -16,7 +16,7 @@ function GoogleButton() {
 					height={24}
 				/>
 			</div>
-			<span className="text-sm text-white tracking-wider">
+			<span>
 				Sign in with Google
 			</span>
 		</button>
@@ -26,7 +26,7 @@ function GoogleButton() {
 export default function LoginForm() {
 	return (
 		<form action={logIn}>
-			<div className="px-6 sm:px-0 max-w-sm">
+			<div>
 				<GoogleButton />
 			</div>
 		</form>

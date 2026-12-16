@@ -2,6 +2,6 @@
 
 import { signIn } from "@/auth";
 
-export const logIn = async () => {
+export async function logIn() {
 	await signIn("google", { redirectTo: "/" });
-};
+}

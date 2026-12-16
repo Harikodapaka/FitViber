@@ -1,32 +1,48 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
 :root {
-	--foreground-rgb: 0, 0, 0;
-	--background-start-rgb: 214, 219, 220;
-	--background-end-rgb: 255, 255, 255;
+	color-scheme: light;
+	font-family: Arial, Helvetica, sans-serif;
+	background: #f3f6fb;
+	color: #172033;
 }
 
-@media (prefers-color-scheme: dark) {
-	:root {
-		--foreground-rgb: 255, 255, 255;
-		--background-start-rgb: 0, 0, 0;
-		--background-end-rgb: 0, 0, 0;
-	}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; }
+.shell-page {
+	min-height: 100vh;
+	display: grid;
+	place-items: center;
+	padding: 24px;
+	background: radial-gradient(circle at top left, #dcecff, transparent 42%), #f3f6fb;
 }
-
-body {
-	color: #111827;
+.shell-card {
+	width: min(100%, 480px);
+	padding: 48px;
+	border: 1px solid #e4e9f1;
+	border-radius: 20px;
 	background: white;
+	box-shadow: 0 18px 60px #243b5a12;
 }
-
-@layer utilities {
-	.text-balance {
-		text-wrap: balance;
-	}
-	input[type="number"]::-webkit-inner-spin-button,
-	input[type="number"]::-webkit-outer-spin-button {
-		@apply appearance-none;
-	}
+.login-card { text-align: center; }
+.login-card img { width: 120px; height: 120px; object-fit: contain; }
+h1 { margin: 20px 0 8px; font-size: clamp(1.8rem, 5vw, 2.3rem); letter-spacing: -0.04em; }
+p { color: #667085; line-height: 1.6; }
+.eyebrow { color: #315fe8; font-size: .8rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.login-actions { display: flex; justify-content: center; margin-top: 28px; }
+.google-button, .secondary-button {
+	display: inline-flex;
+	align-items: center;
+	gap: 12px;
+	padding: 10px 18px 10px 10px;
+	border: 0;
+	border-radius: 10px;
+	background: #315fe8;
+	color: white;
+	font-size: .95rem;
+	font-weight: 600;
+	cursor: pointer;
 }
+.google-button:hover, .secondary-button:hover { background: #244bc2; }
+.google-icon { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 7px; background: white; }
+.google-icon img { display: block; width: 22px; height: 22px; }
+.account-label { margin: 24px 0; }
+.secondary-button { padding: 12px 18px; }
