@@ -26,6 +26,15 @@ a {
 .app-header {
 	background: rgba(255, 255, 255, 0.94);
 	border-bottom: 1px solid #e8ebf0;
+	padding-top: env(safe-area-inset-top);
+}
+.workout-exercise-history-trigger {
+	height: auto;
+	min-height: 0;
+	padding: 0;
+	color: inherit;
+	gap: 6px;
+	justify-content: flex-start;
 }
 .brand {
 	display: inline-flex;
@@ -48,6 +57,16 @@ a {
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
+}
+.header-avatar-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 50%;
+	outline-offset: 3px;
+}
+.header-avatar-button:focus-visible {
+	outline: 2px solid var(--mantine-color-indigo-6);
 }
 .page-container {
 	width: min(100%, 1180px);
@@ -85,10 +104,29 @@ a {
 		transform 160ms ease,
 		box-shadow 160ms ease;
 }
+.exercise-library-card,
+.exercise-history-card {
+	color: inherit;
+	transition:
+		transform 160ms ease,
+		box-shadow 160ms ease;
+}
+.exercise-detail-link {
+	color: inherit;
+	text-decoration: underline;
+	text-decoration-color: transparent;
+	text-underline-offset: 3px;
+	transition: text-decoration-color 140ms ease;
+}
+.exercise-detail-link:hover,
+.exercise-detail-link:focus-visible {
+	text-decoration-color: currentColor;
+}
 .template-card:hover,
 .history-card:hover,
 .summary-exercise-card:hover,
 .exercise-library-card:hover,
+.exercise-history-card:hover,
 .mini-template-card:hover {
 	transform: translateY(-2px);
 	box-shadow: 0 14px 30px #293b7015;

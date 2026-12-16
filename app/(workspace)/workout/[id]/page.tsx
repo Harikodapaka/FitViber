@@ -17,12 +17,20 @@ import {
 	resumeWorkout,
 } from "@/actions/session";
 import { ConfirmButton } from "@/components/confirm-button";
+import { ExerciseHistoryModal } from "@/components/exercise-history-modal";
 import { ExerciseSetSyncProvider } from "@/components/exercise-set-sync";
 import { LogSetForm } from "@/components/log-set-form";
 import { LocalDateTime } from "@/components/local-date-time";
 import { RestTimer } from "@/components/rest-timer";
-import { getExercises, getSession, getSettings, requireUserId } from "@/lib/queries";
+import {
+	getExerciseHistories,
+	getExercises,
+	getSession,
+	getSettings,
+	requireUserId,
+} from "@/lib/queries";
 import { workoutStats } from "@/lib/presentation";
+import { isCardioExercise } from "@/lib/exercise-kind";
 
 export default async function WorkoutPage({ params }: { params: Promise<{ id: string }> }) {
 	const { id } = await params;
@@ -37,6 +45,8 @@ export default async function WorkoutPage({ params }: { params: Promise<{ id: st
 	const paused = session.status === "paused";
 	const units = settings?.units ?? "kg";
 	const count = workoutStats(session).sets;
+	const exerciseIds = [...new Set(session.exercises.map((exercise) => exercise.exerciseId))];
+	const exerciseHistory = await getExerciseHistories(userId, exerciseIds, units);
 
 	return (
 		<Stack gap="lg" maw={900} mx="auto">
@@ -96,9 +106,12 @@ export default async function WorkoutPage({ params }: { params: Promise<{ id: st
 				>
 					<Group justify="space-between" align="flex-start" mb="md">
 						<div>
-							<Title order={3} className="workout-exercise-title">
-								{exercise.name}
-							</Title>
+							<ExerciseHistoryModal
+								name={exercise.name}
+								muscleGroups={exercise.muscleGroups}
+								units={units}
+								history={exerciseHistory[exercise.exerciseId] ?? []}
+							/>
 							<Text size="sm" c="dimmed">
 								{exercise.muscleGroups.join(" · ")}
 							</Text>
@@ -192,6 +205,7 @@ export default async function WorkoutPage({ params }: { params: Promise<{ id: st
 											reps={reps ?? set.targetReps}
 											weight={weight}
 											units={units}
+											trackWeight={!isCardioExercise(exercise)}
 										/>
 									</Card>
 								);

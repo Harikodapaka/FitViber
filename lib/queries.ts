@@ -3,7 +3,13 @@ import { ObjectId } from "mongodb";
 import { auth } from "@/auth";
 import { exerciseCatalog } from "@/lib/catalog";
 import { getDb } from "@/lib/db";
-import type { CustomExercise, UserSettings, WorkoutSession, WorkoutTemplate } from "@/lib/models";
+import type {
+	CustomExercise,
+	ExerciseHistoryItem,
+	UserSettings,
+	WorkoutSession,
+	WorkoutTemplate,
+} from "@/lib/models";
 
 export async function requireUserId() {
 	const session = await auth();
@@ -73,6 +79,60 @@ export async function getSession(userId: string, id: string) {
 	if (!ObjectId.isValid(id)) return null;
 	const db = await getDb();
 	return db.collection<WorkoutSession>("sessions").findOne({ _id: new ObjectId(id), userId });
+}
+
+export async function getExerciseHistories(
+	userId: string,
+	exerciseIds: string[],
+	units: "kg" | "lb",
+): Promise<Record<string, ExerciseHistoryItem[]>> {
+	if (!exerciseIds.length) return {};
+	const db = await getDb();
+	const sessions = await db
+		.collection<WorkoutSession>("sessions")
+		.find(
+			{ userId, status: "completed", "exercises.exerciseId": { $in: exerciseIds } },
+			{
+				projection: {
+					_id: 1,
+					name: 1,
+					completedAt: 1,
+					startedAt: 1,
+					units: 1,
+					"exercises.exerciseId": 1,
+					"exercises.sets.actualReps": 1,
+					"exercises.sets.actualWeight": 1,
+					"exercises.sets.completedAt": 1,
+				},
+			},
+		)
+		.sort({ completedAt: -1 })
+		.toArray();
+	const histories: Record<string, ExerciseHistoryItem[]> = {};
+	for (const session of sessions) {
+		const matching = new Map<string, { reps: number; weight?: number }[]>();
+		for (const exercise of session.exercises) {
+			if (!exerciseIds.includes(exercise.exerciseId)) continue;
+			const sets = exercise.sets
+				.filter((set) => Boolean(set.completedAt))
+				.map((set) => ({
+					reps: set.actualReps ?? 0,
+					...(typeof set.actualWeight === "number" ? { weight: set.actualWeight } : {}),
+				}));
+			if (sets.length)
+				matching.set(exercise.exerciseId, [...(matching.get(exercise.exerciseId) ?? []), ...sets]);
+		}
+		for (const [exerciseId, sets] of matching) {
+			(histories[exerciseId] ??= []).push({
+				id: session._id.toString(),
+				name: session.name,
+				date: (session.completedAt ?? session.startedAt).toISOString(),
+				units: session.units ?? units,
+				sets,
+			});
+		}
+	}
+	return histories;
 }
 
 export function serialize<T>(value: T): T {

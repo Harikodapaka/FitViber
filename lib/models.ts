@@ -78,6 +78,14 @@ export type WorkoutSession = {
 	createdAt: Date;
 };
 
+export type ExerciseHistoryItem = {
+	id: string;
+	name: string;
+	date: string;
+	units: string;
+	sets: { reps: number; weight?: number }[];
+};
+
 export type CustomExercise = {
 	_id: ObjectId;
 	userId: string;

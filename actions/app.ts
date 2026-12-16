@@ -15,6 +15,7 @@ import { getDb } from "@/lib/db";
 import { getExercises, requireUserId } from "@/lib/queries";
 import { convertWeight } from "@/lib/presentation";
 import { validationMessage, type ActionState } from "@/lib/action-state";
+import { isCardioExercise } from "@/lib/exercise-kind";
 
 function parseEquipment(formData: FormData) {
 	const selected = formData.getAll("equipment").map(String);
@@ -49,10 +50,13 @@ function makeStarterTemplates(
 			muscleGroups: exercise.muscleGroups,
 			equipment: exercise.equipment,
 			description: exercise.description,
-			sets: Array.from({ length: settings.experience === "new" ? 2 : 3 }, () => ({
-				targetReps: 8,
-				restSeconds: settings.defaultRestSeconds,
-			})),
+			sets: Array.from(
+				{ length: isCardioExercise(exercise) ? 1 : settings.experience === "new" ? 2 : 3 },
+				() => ({
+					targetReps: 8,
+					restSeconds: settings.defaultRestSeconds,
+				}),
+			),
 		}));
 		return {
 			_id: new ObjectId(),
@@ -83,16 +87,14 @@ export async function saveOnboarding(
 	if (!result.success) return { error: validationMessage(result.error) };
 	const parsed = result.data;
 	const db = await getDb();
-	await db
-		.collection<UserSettings>("settings")
-		.updateOne(
-			{ userId },
-			{
-				$set: { ...parsed, onboardingComplete: true, updatedAt: new Date() },
-				$setOnInsert: { userId, createdAt: new Date() },
-			},
-			{ upsert: true },
-		);
+	await db.collection<UserSettings>("settings").updateOne(
+		{ userId },
+		{
+			$set: { ...parsed, onboardingComplete: true, updatedAt: new Date() },
+			$setOnInsert: { userId, createdAt: new Date() },
+		},
+		{ upsert: true },
+	);
 	const templates = db.collection<WorkoutTemplate>("templates");
 	if ((await templates.countDocuments({ userId })) === 0) {
 		await templates.insertMany(makeStarterTemplates(userId, parsed));
@@ -162,7 +164,9 @@ async function buildTemplate(input: unknown, userId: string, id?: ObjectId) {
 			description: exercise.description,
 			sets: item.sets.map((set) => ({
 				targetReps: set.reps,
-				...(set.weight === undefined ? {} : { targetWeight: set.weight }),
+				...(isCardioExercise(exercise) || set.weight === undefined
+					? {}
+					: { targetWeight: set.weight }),
 				restSeconds: set.restSeconds,
 			})),
 		};

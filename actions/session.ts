@@ -7,6 +7,7 @@ import { getDb } from "@/lib/db";
 import type { SessionExercise, UserSettings, WorkoutSession, WorkoutTemplate } from "@/lib/models";
 import { getExercises, requireUserId } from "@/lib/queries";
 import { logSetSchema } from "@/lib/validation";
+import { isCardioExercise } from "@/lib/exercise-kind";
 import { convertWeight, loggedExercises } from "@/lib/presentation";
 import { validationMessage, type ActionState } from "@/lib/action-state";
 
@@ -105,7 +106,7 @@ export async function addExerciseToWorkout(formData: FormData) {
 		muscleGroups: exercise.muscleGroups,
 		equipment: exercise.equipment,
 		description: exercise.description,
-		sets: Array.from({ length: 3 }, () => ({
+		sets: Array.from({ length: isCardioExercise(exercise) ? 1 : 3 }, () => ({
 			targetReps: 8,
 			restSeconds: settings?.defaultRestSeconds ?? 90,
 			lastReps: last.reps,

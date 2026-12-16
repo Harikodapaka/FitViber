@@ -1,14 +1,27 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { AppShell, Anchor, Burger, Group, NavLink, Text } from "@mantine/core";
+import {
+	AppShell,
+	Anchor,
+	Avatar,
+	Burger,
+	Group,
+	Menu,
+	NavLink,
+	Text,
+	UnstyledButton,
+} from "@mantine/core";
 import { useState } from "react";
+import { signOut } from "next-auth/react";
 import {
 	IconBarbell,
 	IconCalendarStats,
 	IconHome,
 	IconSettings,
 	IconStretching,
+	IconChartBar,
+	IconLogout,
 } from "@tabler/icons-react";
 
 const links = [
@@ -16,21 +29,33 @@ const links = [
 	{ href: "/templates", label: "Templates", icon: IconStretching },
 	{ href: "/exercises", label: "Exercises", icon: IconBarbell },
 	{ href: "/history", label: "History", icon: IconCalendarStats },
+	{ href: "/progress", label: "Progress & records", icon: IconChartBar },
 	{ href: "/settings", label: "Settings", icon: IconSettings },
 ];
 
 export function WorkspaceShell({
 	children,
 	userName,
+	userEmail,
+	userImage,
 }: {
 	children: React.ReactNode;
 	userName: string;
+	userEmail?: string;
+	userImage?: string | null;
 }) {
 	const pathname = usePathname();
 	const [opened, setOpened] = useState(false);
+	const initials = userName
+		.trim()
+		.split(" ")
+		.filter(Boolean)
+		.slice(0, 2)
+		.map((part) => part[0].toUpperCase())
+		.join("");
 	return (
 		<AppShell
-			header={{ height: 68 }}
+			header={{ height: "calc(68px + env(safe-area-inset-top))" }}
 			navbar={{ width: 244, breakpoint: "sm", collapsed: { mobile: !opened } }}
 			padding="lg"
 		>
@@ -48,9 +73,38 @@ export function WorkspaceShell({
 							<IconBarbell size={25} stroke={2.2} /> FitViber
 						</Anchor>
 					</Group>
-					<Text size="sm" c="dimmed" className="header-user">
-						{userName}
-					</Text>
+					<Menu position="bottom-end" withArrow>
+						<Menu.Target>
+							<UnstyledButton
+								className="header-avatar-button"
+								aria-label={"Open account menu for " + userName}
+							>
+								<Avatar src={userImage} alt={userName} color="indigo" radius="xl">
+									{initials || "U"}
+								</Avatar>
+							</UnstyledButton>
+						</Menu.Target>
+						<Menu.Dropdown>
+							<Menu.Label>
+								<Text size="sm" fw={600}>
+									{userName}
+								</Text>
+								{userEmail && (
+									<Text size="xs" c="dimmed">
+										{userEmail}
+									</Text>
+								)}
+							</Menu.Label>
+							<Menu.Divider />
+							<Menu.Item
+								color="red"
+								leftSection={<IconLogout size={16} />}
+								onClick={() => signOut({ redirectTo: "/auth/login" })}
+							>
+								Sign out
+							</Menu.Item>
+						</Menu.Dropdown>
+					</Menu>
 				</Group>
 			</AppShell.Header>
 			<AppShell.Navbar p="md" className="app-navbar">

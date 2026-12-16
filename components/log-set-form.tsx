@@ -17,6 +17,7 @@ export function LogSetForm({
 	reps,
 	weight,
 	units,
+	trackWeight = true,
 }: {
 	sessionId: string;
 	exerciseIndex: number;
@@ -25,6 +26,7 @@ export function LogSetForm({
 	reps: number;
 	weight?: number;
 	units: string;
+	trackWeight?: boolean;
 }) {
 	const [state, formAction, pending] = useActionState(logSet, initialActionState);
 	const sync = useContext(ExerciseSetSyncContext);
@@ -60,21 +62,23 @@ export function LogSetForm({
 						sync?.setValues({ sourceSetIndex: setIndex, reps: value, weight: displayedWeight });
 					}}
 				/>
-				<NumberInput
-					name="weight"
-					label={`Weight (${units})`}
-					hideControls
-					min={0}
-					max={2000}
-					decimalScale={2}
-					styles={{ root: { flex: 1, minWidth: 0 } }}
-					value={displayedWeight}
-					onChange={(value) => {
-						setWeightValue(value);
-						sync?.setValues({ sourceSetIndex: setIndex, reps: displayedReps, weight: value });
-					}}
-					placeholder="None"
-				/>
+				{trackWeight && (
+					<NumberInput
+						name="weight"
+						label={`Weight (${units})`}
+						hideControls
+						min={0}
+						max={2000}
+						decimalScale={2}
+						styles={{ root: { flex: 1, minWidth: 0 } }}
+						value={displayedWeight}
+						onChange={(value) => {
+							setWeightValue(value);
+							sync?.setValues({ sourceSetIndex: setIndex, reps: displayedReps, weight: value });
+						}}
+						placeholder="None"
+					/>
+				)}
 				{logged ? (
 					<ActionIcon
 						type="submit"

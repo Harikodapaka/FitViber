@@ -9,7 +9,11 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
 	if (!settings?.onboardingComplete) redirect("/onboarding");
 	const session = await auth();
 	return (
-		<WorkspaceShell userName={session?.user?.name ?? session?.user?.email ?? "Account"}>
+		<WorkspaceShell
+			userName={session?.user?.name ?? session?.user?.email ?? "Account"}
+			userEmail={session?.user?.email ?? undefined}
+			userImage={session?.user?.image}
+		>
 			{children}
 		</WorkspaceShell>
 	);
