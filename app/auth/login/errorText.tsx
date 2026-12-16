@@ -2,17 +2,15 @@
 
 import React from "react";
 import { useSearchParams } from "next/navigation";
+import { Alert } from "@mantine/core";
 
 const ErrorText: React.FC = () => {
 	const searchParams = useSearchParams();
 	const urlError = searchParams.get("error");
 	return urlError ? (
-		<span
-			className="p-4 text-sm text-red-800 rounded-lg bg-red-50 dark:bg-gray-800 dark:text-red-400"
-			role="alert"
-		>
-			Something went wrong!!
-		</span>
+		<Alert color="red" role="alert">
+			Google sign-in could not be completed. Please try again.
+		</Alert>
 	) : null;
 };
 

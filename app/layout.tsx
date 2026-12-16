@@ -1,16 +1,13 @@
 import React from "react";
 import type { Metadata, Viewport } from "next";
-import { SpeedInsights } from "@vercel/speed-insights/next";
-import { Analytics } from "@vercel/analytics/react";
-import { Inter } from "next/font/google";
+import "@mantine/core/styles.css";
+import { Providers } from "@/components/providers";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"] });
-
 const APP_NAME = "FitViber";
-const APP_DEFAULT_TITLE = "Fit Viber | Your workout wiz";
+const APP_DEFAULT_TITLE = "FitViber";
 const APP_TITLE_TEMPLATE = "%s - FitViber";
-const APP_DESCRIPTION = "Your workout wiz";
+const APP_DESCRIPTION = "A fresh start for FitViber.";
 
 export const metadata: Metadata = {
 	applicationName: APP_NAME,
@@ -30,6 +27,9 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+	width: "device-width",
+	initialScale: 1,
+	viewportFit: "cover",
 	themeColor: "#FFFFFF",
 };
 
@@ -40,10 +40,8 @@ export default function RootLayout({
 }>) {
 	return (
 		<html lang="en">
-			<body className={inter.className}>
-				{children}
-				<SpeedInsights />
-				<Analytics />
+			<body>
+				<Providers>{children}</Providers>
 			</body>
 		</html>
 	);
