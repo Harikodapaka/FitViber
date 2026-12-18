@@ -17,19 +17,30 @@ export function playRestTimerSound() {
 	if (!context) return;
 
 	const play = () => {
-		for (let index = 0; index < 3; index++) {
-			const oscillator = context.createOscillator();
-			const gain = context.createGain();
-			const start = context.currentTime + index * 0.24;
-			oscillator.type = "sine";
-			oscillator.frequency.value = 880;
-			gain.gain.setValueAtTime(0.0001, start);
-			gain.gain.exponentialRampToValueAtTime(0.2, start + 0.025);
-			gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.19);
-			oscillator.connect(gain);
-			gain.connect(context.destination);
-			oscillator.start(start);
-			oscillator.stop(start + 0.2);
+		try {
+			navigator.vibrate?.([250, 120, 250, 120, 500]);
+		} catch {
+			// Haptics are not available in every browser.
+		}
+		const master = context.createGain();
+		master.gain.value = 0.9;
+		master.connect(context.destination);
+		for (let burst = 0; burst < 4; burst++) {
+			const start = context.currentTime + burst * 0.68;
+			for (const frequency of [880, 1174]) {
+				const oscillator = context.createOscillator();
+				const gain = context.createGain();
+				oscillator.type = "triangle";
+				oscillator.frequency.value = frequency;
+				gain.gain.setValueAtTime(0.0001, start);
+				gain.gain.exponentialRampToValueAtTime(0.34, start + 0.025);
+				gain.gain.setValueAtTime(0.34, start + 0.25);
+				gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.42);
+				oscillator.connect(gain);
+				gain.connect(master);
+				oscillator.start(start);
+				oscillator.stop(start + 0.44);
+			}
 		}
 	};
 

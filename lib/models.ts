@@ -82,7 +82,7 @@ export type ExerciseHistoryItem = {
 	id: string;
 	name: string;
 	date: string;
-	units: string;
+	units: Units;
 	sets: { reps: number; weight?: number }[];
 };
 

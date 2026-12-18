@@ -17,6 +17,7 @@ export function LogSetForm({
 	reps,
 	weight,
 	units,
+	className,
 	trackWeight = true,
 }: {
 	sessionId: string;
@@ -26,6 +27,7 @@ export function LogSetForm({
 	reps: number;
 	weight?: number;
 	units: string;
+	className?: string;
 	trackWeight?: boolean;
 }) {
 	const [state, formAction, pending] = useActionState(logSet, initialActionState);
@@ -43,7 +45,7 @@ export function LogSetForm({
 	const normalizedWeight = displayedWeight === "" ? undefined : Number(displayedWeight);
 	const changedAfterLogging = logged && (normalizedReps !== reps || normalizedWeight !== weight);
 	return (
-		<form action={formAction} onSubmit={unlockRestTimerAudio}>
+		<form action={formAction} onSubmit={unlockRestTimerAudio} className={className}>
 			<input type="hidden" name="sessionId" value={sessionId} />
 			<input type="hidden" name="exerciseIndex" value={exerciseIndex} />
 			<input type="hidden" name="setIndex" value={setIndex} />
@@ -51,11 +53,11 @@ export function LogSetForm({
 				<NumberInput
 					name="reps"
 					label="Reps"
+					size="xs"
+					className="set-reps-input"
 					hideControls
 					min={0}
 					max={100}
-					w="5rem"
-					styles={{ input: { width: "5rem" } }}
 					value={displayedReps}
 					onChange={(value) => {
 						setRepsValue(value);
@@ -66,11 +68,12 @@ export function LogSetForm({
 					<NumberInput
 						name="weight"
 						label={`Weight (${units})`}
+						size="xs"
+						className="set-weight-input"
 						hideControls
 						min={0}
 						max={2000}
 						decimalScale={2}
-						styles={{ root: { flex: 1, minWidth: 0 } }}
 						value={displayedWeight}
 						onChange={(value) => {
 							setWeightValue(value);
@@ -96,10 +99,10 @@ export function LogSetForm({
 						loading={pending}
 						variant="outline"
 						color="indigo"
-						size="sm"
+						size="xs"
 						leftSection={<IconCheck size={16} />}
 					>
-						Log set
+						Log
 					</Button>
 				)}
 			</Group>
