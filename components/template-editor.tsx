@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Controller, useFieldArray, useForm, type Control } from "react-hook-form";
+import { Controller, useFieldArray, useForm, useWatch, type Control } from "react-hook-form";
 import {
 	Button,
 	Card,
@@ -24,6 +24,7 @@ import {
 } from "@tabler/icons-react";
 import { createTemplate, updateTemplate } from "@/actions/app";
 import { ConfirmButton } from "@/components/confirm-button";
+import { isCardioExercise } from "@/lib/exercise-kind";
 
 type ExerciseOption = {
 	id: string;
@@ -120,10 +121,19 @@ export function TemplateEditor({
 									(exerciseId) =>
 										current.find((item) => item.exerciseId === exerciseId) ?? {
 											exerciseId,
-											sets: Array.from({ length: 3 }, () => ({
-												reps: 8,
-												restSeconds: defaultRestSeconds,
-											})),
+											sets: Array.from(
+												{
+													length: isCardioExercise(
+														exercises.find((exercise) => exercise.id === exerciseId) ?? {},
+													)
+														? 1
+														: 3,
+												},
+												() => ({
+													reps: 8,
+													restSeconds: defaultRestSeconds,
+												}),
+											),
 										},
 								),
 							);
@@ -141,6 +151,7 @@ export function TemplateEditor({
 						index={index}
 						control={form.control}
 						options={exerciseOptions}
+						allExercises={exercises}
 						units={units}
 						onRemove={() => {
 							remove(index);
@@ -182,6 +193,7 @@ function ExerciseEditor({
 	index,
 	control,
 	options,
+	allExercises,
 	units,
 	onRemove,
 	onMoveUp,
@@ -192,6 +204,7 @@ function ExerciseEditor({
 	index: number;
 	control: Control<FormValues>;
 	options: { value: string; label: string }[];
+	allExercises: ExerciseOption[];
 	units: string;
 	onRemove: () => void;
 	onMoveUp: () => void;
@@ -201,6 +214,11 @@ function ExerciseEditor({
 }) {
 	const name = `exercises.${index}.sets` as `exercises.${number}.sets`;
 	const { fields, append, remove } = useFieldArray({ control, name });
+	const selectedExerciseId = `exercises.${index}.exerciseId` as const;
+	const exerciseId = useWatch({ control, name: selectedExerciseId });
+	const isCardio = isCardioExercise(
+		allExercises.find((exercise) => exercise.id === exerciseId) ?? {},
+	);
 	return (
 		<Card withBorder radius="lg">
 			<Stack gap="md">
@@ -274,21 +292,23 @@ function ExerciseEditor({
 									/>
 								)}
 							/>
-							<Controller
-								control={control}
-								name={`exercises.${index}.sets.${setIndex}.weight`}
-								render={({ field }) => (
-									<NumberInput
-										label={`Weight (${units})`}
-										hideControls
-										min={0}
-										decimalScale={2}
-										value={field.value ?? ""}
-										onChange={(value) => field.onChange(value === "" ? undefined : Number(value))}
-										placeholder="Optional"
-									/>
-								)}
-							/>
+							{!isCardio && (
+								<Controller
+									control={control}
+									name={`exercises.${index}.sets.${setIndex}.weight`}
+									render={({ field }) => (
+										<NumberInput
+											label={`Weight (${units})`}
+											hideControls
+											min={0}
+											decimalScale={2}
+											value={field.value ?? ""}
+											onChange={(value) => field.onChange(value === "" ? undefined : Number(value))}
+											placeholder="Optional"
+										/>
+									)}
+								/>
+							)}
 							<Controller
 								control={control}
 								name={`exercises.${index}.sets.${setIndex}.restSeconds`}

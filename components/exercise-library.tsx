@@ -132,7 +132,14 @@ export function ExerciseLibrary({ exercises }: { exercises: Exercise[] }) {
 			</Text>
 			<SimpleGrid cols={{ base: 1, md: 2, xl: 3 }}>
 				{visible.map((exercise) => (
-					<Card key={exercise.id} withBorder radius="xl" className="exercise-library-card">
+					<Card
+						key={exercise.id}
+						component="a"
+						href={`/exercises/${encodeURIComponent(exercise.id)}`}
+						withBorder
+						radius="xl"
+						className="exercise-library-card"
+					>
 						<Group justify="space-between" align="flex-start">
 							<Group gap="sm" wrap="nowrap" align="flex-start">
 								<ThemeIcon size={36} radius="md" variant="light" color="indigo">

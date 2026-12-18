@@ -19,11 +19,20 @@ import {
 	IconRepeat,
 	IconTrophy,
 } from "@tabler/icons-react";
-import type { WorkoutSession } from "@/lib/models";
+import type { ExerciseHistoryItem, WorkoutSession } from "@/lib/models";
 import { formatDuration, loggedExercises, workoutStats } from "@/lib/presentation";
 import { LocalDateTime } from "@/components/local-date-time";
+import { ExerciseHistoryModal } from "@/components/exercise-history-modal";
 
-export function WorkoutSummary({ session, units }: { session: WorkoutSession; units: string }) {
+export function WorkoutSummary({
+	session,
+	units,
+	exerciseHistory,
+}: {
+	session: WorkoutSession;
+	units: string;
+	exerciseHistory: Record<string, ExerciseHistoryItem[]>;
+}) {
 	const stats = workoutStats(session);
 	const exercises = loggedExercises(session);
 	return (
@@ -117,9 +126,12 @@ export function WorkoutSummary({ session, units }: { session: WorkoutSession; un
 										<IconBarbell size={21} />
 									</ThemeIcon>
 									<div>
-										<Title order={3} size="h4">
-											{exercise.name}
-										</Title>
+										<ExerciseHistoryModal
+											name={exercise.name}
+											muscleGroups={exercise.muscleGroups}
+											units={units}
+											history={exerciseHistory[exercise.exerciseId] ?? []}
+										/>
 										<Text size="xs" c="dimmed" mt={3}>
 											{exercise.muscleGroups.join(" · ")}
 										</Text>
@@ -137,7 +149,6 @@ export function WorkoutSummary({ session, units }: { session: WorkoutSession; un
 											<th>Set</th>
 											<th>Reps</th>
 											<th>Weight</th>
-											<th>Target</th>
 											<th>Rest</th>
 										</tr>
 									</thead>
@@ -150,12 +161,6 @@ export function WorkoutSummary({ session, units }: { session: WorkoutSession; un
 													{typeof set.actualWeight === "number"
 														? `${set.actualWeight} ${units}`
 														: "—"}
-												</td>
-												<td>
-													{set.targetReps} reps
-													{typeof set.targetWeight === "number"
-														? ` · ${set.targetWeight} ${units}`
-														: ""}
 												</td>
 												<td>{set.restSeconds}s</td>
 											</tr>
