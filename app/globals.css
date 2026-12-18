@@ -214,6 +214,43 @@ a {
 .workout-exercise-card {
 	background: linear-gradient(145deg, #fff, #fafbff);
 	border-color: #e1e6f1;
+	align-self: start;
+}
+.workout-exercise-header {
+	min-height: 42px;
+}
+.workout-exercise-heading {
+	display: flex;
+	align-items: center;
+	flex: 1 1 auto;
+	min-width: 0;
+	gap: 6px;
+}
+.workout-exercise-heading-copy {
+	min-width: 0;
+	flex: 1 1 auto;
+}
+.workout-exercise-history-trigger {
+	max-width: 100%;
+	height: auto;
+	min-height: 0;
+	padding: 0;
+	gap: 5px;
+	justify-content: flex-start;
+}
+.workout-exercise-history-trigger .mantine-Button-label {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.workout-exercise-muscles {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.workout-exercise-content {
+	padding-top: 10px;
 }
 .workout-exercise-title {
 	font-size: 1.15rem;
@@ -225,17 +262,61 @@ a {
 	background: #fff;
 	border-color: #edf0f5;
 }
+.workout-set-row {
+	display: grid;
+	grid-template-columns: 18px minmax(0, 1fr) 32px;
+	align-items: end;
+	gap: 6px;
+}
+.workout-set-number {
+	align-self: center;
+	text-align: center;
+}
+.workout-set-form {
+	min-width: 0;
+}
+.workout-set-form > .mantine-Group-root {
+	gap: 4px;
+	width: 100%;
+}
+.workout-set-form .mantine-InputWrapper-label {
+	margin-bottom: 2px;
+	font-size: 0.68rem;
+}
+.workout-set-form .mantine-NumberInput-root {
+	min-width: 0;
+}
+.workout-set-form .set-reps-input {
+	width: clamp(3rem, 9vw, 6rem);
+	max-width: 6rem;
+	min-width: 3rem;
+	flex: 1 1 clamp(3rem, 9vw, 6rem);
+}
+.workout-set-form .set-weight-input {
+	width: clamp(5rem, 12vw, 6rem);
+	max-width: 6rem;
+	min-width: 5rem;
+	flex: 1 1 clamp(5rem, 12vw, 6rem);
+}
+.workout-set-form .mantine-Button-root {
+	margin-left: auto;
+	min-width: 4rem;
+	padding-inline: 5px;
+}
+.workout-set-form .mantine-ActionIcon-root {
+	margin-left: auto;
+}
+.set-delete-form {
+	display: flex;
+	justify-content: center;
+	margin: 0;
+}
 .logged-set {
 	background: #f1fbf6;
 	border-color: #cceedd;
 }
 .add-set-form {
 	margin-top: 12px;
-}
-.set-delete-form {
-	display: flex;
-	justify-content: flex-end;
-	margin-top: 4px;
 }
 .summary-table {
 	width: 100%;

@@ -6,6 +6,7 @@ import { getDb } from "@/lib/db";
 import type {
 	CustomExercise,
 	ExerciseHistoryItem,
+	Units,
 	UserSettings,
 	WorkoutSession,
 	WorkoutTemplate,
@@ -84,9 +85,9 @@ export async function getSession(userId: string, id: string) {
 export async function getExerciseHistories(
 	userId: string,
 	exerciseIds: string[],
-	units: "kg" | "lb",
+	units: Units,
 ): Promise<Record<string, ExerciseHistoryItem[]>> {
-	if (!exerciseIds.length) return {};
+	if (exerciseIds.length === 0) return {};
 	const db = await getDb();
 	const sessions = await db
 		.collection<WorkoutSession>("sessions")
@@ -110,19 +111,23 @@ export async function getExerciseHistories(
 		.toArray();
 	const histories: Record<string, ExerciseHistoryItem[]> = {};
 	for (const session of sessions) {
-		const matching = new Map<string, { reps: number; weight?: number }[]>();
+		const exerciseSets = new Map<string, { reps: number; weight?: number }[]>();
 		for (const exercise of session.exercises) {
 			if (!exerciseIds.includes(exercise.exerciseId)) continue;
-			const sets = exercise.sets
+			const loggedSets = exercise.sets
 				.filter((set) => Boolean(set.completedAt))
 				.map((set) => ({
 					reps: set.actualReps ?? 0,
 					...(typeof set.actualWeight === "number" ? { weight: set.actualWeight } : {}),
 				}));
-			if (sets.length)
-				matching.set(exercise.exerciseId, [...(matching.get(exercise.exerciseId) ?? []), ...sets]);
+			if (loggedSets.length) {
+				exerciseSets.set(exercise.exerciseId, [
+					...(exerciseSets.get(exercise.exerciseId) ?? []),
+					...loggedSets,
+				]);
+			}
 		}
-		for (const [exerciseId, sets] of matching) {
+		for (const [exerciseId, sets] of exerciseSets) {
 			(histories[exerciseId] ??= []).push({
 				id: session._id.toString(),
 				name: session.name,
