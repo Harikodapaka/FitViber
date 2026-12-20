@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import Link from "next/link";
 import {
 	AppShell,
 	Anchor,
@@ -69,7 +70,7 @@ export function WorkspaceShell({
 							size="sm"
 							aria-label="Toggle navigation"
 						/>
-						<Anchor component="a" href="/" className="brand">
+						<Anchor component={Link} href="/" className="brand">
 							<IconBarbell size={25} stroke={2.2} /> FitViber
 						</Anchor>
 					</Group>
@@ -114,7 +115,7 @@ export function WorkspaceShell({
 				{links.map(({ href, label, icon: Icon }) => (
 					<NavLink
 						key={href}
-						component="a"
+						component={Link}
 						href={href}
 						label={label}
 						leftSection={<Icon size={19} stroke={1.8} />}
