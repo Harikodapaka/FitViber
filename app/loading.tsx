@@ -1,9 +1,5 @@
-import { Center, Loader } from "@mantine/core";
+import { PageSkeleton } from "@/components/page-skeleton";
 
 export default function Loading() {
-	return (
-		<Center mih="60vh">
-			<Loader aria-label="Loading" />
-		</Center>
-	);
+	return <PageSkeleton includeAppChrome />;
 }
